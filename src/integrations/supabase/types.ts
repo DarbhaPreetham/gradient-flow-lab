@@ -14,6 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
+      campaign_events: {
+        Row: {
+          attempt_id: string
+          created_at: string
+          event_name: string
+          id: number
+          level_id: string | null
+          session_id: string
+        }
+        Insert: {
+          attempt_id: string
+          created_at?: string
+          event_name: string
+          id?: never
+          level_id?: string | null
+          session_id: string
+        }
+        Update: {
+          attempt_id?: string
+          created_at?: string
+          event_name?: string
+          id?: never
+          level_id?: string | null
+          session_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "campaign_events_session_id_fkey"
+            columns: ["session_id"]
+            isOneToOne: false
+            referencedRelation: "campaign_sessions"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      campaign_sessions: {
+        Row: {
+          campaign: string
+          created_at: string
+          id: string
+          medium: string
+          source: string
+        }
+        Insert: {
+          campaign: string
+          created_at?: string
+          id?: string
+          medium: string
+          source: string
+        }
+        Update: {
+          campaign?: string
+          created_at?: string
+          id?: string
+          medium?: string
+          source?: string
+        }
+        Relationships: []
+      }
       game_progress: {
         Row: {
           best: Json
@@ -67,7 +126,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      begin_campaign_session: {
+        Args: { p_campaign: string; p_medium: string; p_source: string }
+        Returns: string
+      }
+      record_campaign_event: {
+        Args: {
+          p_attempt_id: string
+          p_event_name: string
+          p_level_id: string
+          p_session_id: string
+        }
+        Returns: boolean
+      }
     }
     Enums: {
       [_ in never]: never

@@ -8,6 +8,7 @@
 # ChromoWeave Roadmap
 
 ## In progress
+- [x] Add and verify UTM attribution for campaign visits, game starts, and completed puzzles (publishing still required).
 - [x] Define the ChromoWeave Woven Prism brand system: logo, typography, color palette, motion, and voice
 - [ ] Plan the web-first gameplay expansion: new mechanics, levels, progression, and collaborations
 - [ ] Validate the expanded web experience before adapting it for Android and iOS

@@ -8,3 +8,6 @@
 > Commits you push to the connected branch sync back to Lovable and show up in
 > the editor, so keep the branch in a working state.
 <!-- LOVABLE:END -->
+## Campaign analytics
+- Campaign events use validated, write-only database RPCs with short-lived session capabilities; never expose campaign tables or associate events with account identifiers, so guest play stays private.
+- Initialize browser attribution after hydration and track each puzzle attempt in GameScreen, so resets and next-level navigation follow the same event path.

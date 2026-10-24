@@ -18,6 +18,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CircleUserRound, Images, Moon, Play, Settings2, Sun, X } from "lucide-react";
 import chromoWeaveLogo from "@/assets/chromoweave-logo-mark.png";
+import { initializeCampaignTracking, startCampaignAttempt } from "../utils/campaignTracking";
 
 type Screen =
   | { kind: "home" }
@@ -38,6 +39,7 @@ export function ChromoWeaveApp() {
   useEffect(() => {
     setSave(loadSave());
     setHydrated(true);
+    void initializeCampaignTracking();
   }, []);
 
   useEffect(() => {
@@ -545,12 +547,19 @@ function GameScreen({
   const [resetToken, setResetToken] = useState(0);
   const [victory, setVictory] = useState(false);
   const [goalExpanded, setGoalExpanded] = useState(false);
+  const campaignAttemptRef = useRef<ReturnType<typeof startCampaignAttempt> | null>(null);
+  const trackedBoardRef = useRef<string | null>(null);
   const goalPreview = useMemo(() => generatePreview(level, 220), [level.id]);
 
   useEffect(() => {
     setProgress(0);
     setMoves(0);
     setVictory(false);
+    const boardKey = `${level.id}:${resetToken}`;
+    if (trackedBoardRef.current !== boardKey) {
+      trackedBoardRef.current = boardKey;
+      campaignAttemptRef.current = startCampaignAttempt(level.id);
+    }
   }, [level.id, resetToken]);
 
   return (
@@ -623,6 +632,7 @@ function GameScreen({
           onProgress={setProgress}
           onMove={() => setMoves((m) => m + 1)}
           onComplete={() => {
+            campaignAttemptRef.current?.complete();
             playVictory();
             haptics.victory();
             setVictory(true);

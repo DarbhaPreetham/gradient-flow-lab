@@ -1,6 +1,6 @@
 # Privacy Policy — ChromoWeave
 
-*Last updated: September 6, 2026*
+*Last updated: October 24, 2026*
 
 This Privacy Policy explains how ChromoWeave collects, uses, and protects your information when you use the ChromoWeave web and mobile application.
 
@@ -28,6 +28,12 @@ We store your game progress, including:
 ### Technical data
 
 We may collect anonymized usage data and crash reports to improve the app. This does not include personal identifiers.
+
+### Campaign measurement
+
+When you open a link with campaign tags, we record its source, medium, and campaign name, plus puzzle starts and completions. A random session identifier stored in your browser's session storage connects these events for up to 30 minutes. It is not linked to your email or account and does not identify you across visits. We do not store the full link, referrer, IP address, or device fingerprint in these campaign records. Records are accessible only through private backend access. The hosting service may process network information separately.
+
+Campaign measurement is skipped when your browser sends Do Not Track or Global Privacy Control. Untagged visits do not create new campaign records; an active campaign session can continue during navigation. This measurement is separate from the site's existing visitor analytics.
 
 ---
 

@@ -89,8 +89,6 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "twitter:site", content: "@Lovable" },
       { name: "twitter:title", content: "ChromoWeave — A Meditative Color Tapestry Puzzle" },
       { name: "twitter:description", content: "Drag, swap, and weave gradients of light into living tapestries. A zen color puzzle for all ages." },
-      { property: "og:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1c9175f2-be63-4f63-8369-ad11b500f252/id-preview-ab2631f8--04fe0194-cad7-4536-97bd-710ecbf46326.lovable.app-1784394090041.png" },
-      { name: "twitter:image", content: "https://pub-bb2e103a32db4e198524a2e9ed8f35b4.r2.dev/1c9175f2-be63-4f63-8369-ad11b500f252/id-preview-ab2631f8--04fe0194-cad7-4536-97bd-710ecbf46326.lovable.app-1784394090041.png" },
     ],
     links: [
       {

@@ -548,13 +548,18 @@ function GameScreen({
   const [victory, setVictory] = useState(false);
   const [goalExpanded, setGoalExpanded] = useState(false);
   const campaignAttemptRef = useRef<ReturnType<typeof startCampaignAttempt> | null>(null);
+  const trackedBoardRef = useRef<string | null>(null);
   const goalPreview = useMemo(() => generatePreview(level, 220), [level.id]);
 
   useEffect(() => {
     setProgress(0);
     setMoves(0);
     setVictory(false);
-    campaignAttemptRef.current = startCampaignAttempt(level.id);
+    const boardKey = `${level.id}:${resetToken}`;
+    if (trackedBoardRef.current !== boardKey) {
+      trackedBoardRef.current = boardKey;
+      campaignAttemptRef.current = startCampaignAttempt(level.id);
+    }
   }, [level.id, resetToken]);
 
   return (

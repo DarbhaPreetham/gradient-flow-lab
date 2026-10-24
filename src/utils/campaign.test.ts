@@ -1,3 +1,4 @@
+/// <reference types="bun" />
 import { describe, expect, test } from "bun:test";
 import { CAMPAIGN_SESSION_MS, parseCampaign, readCampaignSession, trackingAllowed } from "./campaign";
 

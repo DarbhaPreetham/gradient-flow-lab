@@ -25,6 +25,16 @@ function oauth(): OAuthAuth {
 }
 
 export const Route = createFileRoute("/.lovable/oauth/consent")({
+  head: () => ({
+    meta: [
+      { title: "Authorize a connection — ChromoWeave" },
+      { name: "description", content: "Review and authorize an app connection to your ChromoWeave account." },
+      { property: "og:title", content: "Authorize a connection — ChromoWeave" },
+      { property: "og:description", content: "Review and authorize an app connection to your ChromoWeave account." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
   // Browser-only: getSession() reads localStorage, which SSR can't see.
   ssr: false,
   validateSearch: (s: Record<string, unknown>) => ({

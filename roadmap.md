@@ -15,7 +15,7 @@
 - [ ] Plan the web-first gameplay expansion: new mechanics, levels, progression, and collaborations
 - [ ] Validate the expanded web experience before adapting it for Android and iOS
 - [ ] Remove `.env` from the public GitHub repo (`.env` is now ignored locally)
-- [ ] Verify repo CI passes after the next Lovable sync
+- [ ] Verify the next GitHub Actions run after sync; local lint and all 11 tests pass, but the hosted jobs still need confirmation.
 - [ ] Remove the old Namecheap parking CNAME for `www.chromoweave.com` and allow DNS to propagate
 
 ## Completed

@@ -22,17 +22,15 @@ export async function fetchProgress(userId: string): Promise<CloudProgress | nul
 }
 
 export async function pushProgress(userId: string, save: SaveData): Promise<void> {
-  await supabase
-    .from("game_progress")
-    .upsert(
-      {
-        user_id: userId,
-        unlocked: save.unlocked,
-        completed: save.completed,
-        best: save.best,
-      },
-      { onConflict: "user_id" },
-    );
+  await supabase.from("game_progress").upsert(
+    {
+      user_id: userId,
+      unlocked: save.unlocked,
+      completed: save.completed,
+      best: save.best,
+    },
+    { onConflict: "user_id" },
+  );
 }
 
 /** Merge cloud + local — keep max best (lowest moves), union arrays. */

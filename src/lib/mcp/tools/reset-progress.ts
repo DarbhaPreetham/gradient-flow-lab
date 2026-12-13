@@ -33,17 +33,15 @@ export default defineTool({
       };
     }
     const supabase = supabaseForUser(ctx);
-    const { error } = await supabase
-      .from("game_progress")
-      .upsert(
-        {
-          user_id: ctx.getUserId(),
-          unlocked: ["l1"],
-          completed: [],
-          best: {},
-        },
-        { onConflict: "user_id" },
-      );
+    const { error } = await supabase.from("game_progress").upsert(
+      {
+        user_id: ctx.getUserId(),
+        unlocked: ["l1"],
+        completed: [],
+        best: {},
+      },
+      { onConflict: "user_id" },
+    );
     if (error) {
       return { content: [{ type: "text", text: error.message }], isError: true };
     }

@@ -23,9 +23,11 @@ export function parseCampaign(search: string): Campaign | null {
 export function readCampaignSession(raw: string | null, now: number) {
   try {
     const parsed = campaignSessionSchema.safeParse(JSON.parse(raw ?? "null"));
-    return parsed.success && parsed.data.expiresAt > now &&
+    return parsed.success &&
+      parsed.data.expiresAt > now &&
       parsed.data.expiresAt <= now + CAMPAIGN_SESSION_MS
-      ? parsed.data : null;
+      ? parsed.data
+      : null;
   } catch {
     return null;
   }

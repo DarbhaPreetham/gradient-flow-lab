@@ -35,3 +35,8 @@
 - Render the sequential level map in src/components/LevelJourney.tsx and keep completion IDs as the only saved reward state.
 - Keep texture-focus backgrounds and previews identical and omit live correctness rings so colour matching is optional.
 - Show GameBoard.onProgress as an integer percentage from 0 to 100; retain the exact ratio internally for completion detection.
+
+## Continuous integration
+
+- Keep generated bundles and route trees out of lint; disable only formatting checks for generator-owned integration and MCP files, because generators overwrite their style.
+- Run lint and the existing Bun tests in web CI before uploading artifacts; use Node.js 24-compatible GitHub actions to avoid deprecated runtimes.

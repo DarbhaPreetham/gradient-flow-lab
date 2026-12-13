@@ -6,7 +6,7 @@ import reactRefresh from "eslint-plugin-react-refresh";
 import tseslint from "typescript-eslint";
 
 export default tseslint.config(
-  { ignores: ["dist", ".output", ".vinxi"] },
+  { ignores: ["dist", ".output", ".vinxi", ".oj-cache", "src/routeTree.gen.ts"] },
   {
     extends: [js.configs.recommended, ...tseslint.configs.recommended],
     files: ["**/*.{ts,tsx}"],
@@ -37,4 +37,15 @@ export default tseslint.config(
     },
   },
   eslintPluginPrettier,
+  {
+    // The generators own their formatting; keep all other lint rules active.
+    files: [
+      "src/integrations/supabase/**",
+      "src/integrations/lovable/**",
+      "src/routes/\\[.mcp\\]/**",
+      "src/routes/\\[.well-known\\]/oauth-protected-resource.ts",
+      "src/routes/mcp.ts",
+    ],
+    rules: { "prettier/prettier": "off" },
+  },
 );

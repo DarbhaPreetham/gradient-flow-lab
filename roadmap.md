@@ -31,3 +31,9 @@
 - [x] Comprehensive repository documentation (README, architecture, levels, security, MCP, mobile, deployment, privacy, terms)
 - [x] GitHub sync connected and pushed to `https://github.com/DarbhaPreetham/gradient-flow-lab`
 - [x] Connected `chromoweave.app`, `www.chromoweave.app`, and `chromoweave.com`; `.app` is primary
+
+## Relaxed accessible play
+- [x] Replace destination labels with woven textures and matching goal previews.
+- [x] Add Undo for pointer and keyboard swaps; soften progress and tutorial feedback.
+- [x] Test texture and Undo rules and verify the game in the browser.
+- [ ] Validate texture distinguishability with the owner's colourblind cousin; awaits player feedback.

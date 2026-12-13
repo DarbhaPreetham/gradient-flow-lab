@@ -252,7 +252,13 @@ function HomeScreen({
       </header>
 
       <div className="relative z-10 my-auto flex w-full flex-col items-center gap-3 py-7">
-        <Button type="button" onClick={onPlay} variant="prism" size="hero" className="font-display w-full">
+        <Button
+          type="button"
+          onClick={onPlay}
+          variant="prism"
+          size="hero"
+          className="font-display w-full"
+        >
           <Play aria-hidden="true" fill="currentColor" />
           Play now
         </Button>
@@ -277,7 +283,12 @@ function HomeScreen({
             <Images aria-hidden="true" /> Gallery
           </Button>
         </div>
-        <Button type="button" variant="link" onClick={onShowTutorial} className="text-muted-foreground">
+        <Button
+          type="button"
+          variant="link"
+          onClick={onShowTutorial}
+          className="text-muted-foreground"
+        >
           How to play
         </Button>
       </div>
@@ -293,15 +304,39 @@ function HomeScreen({
           <DialogPrimitive.Overlay className="fixed inset-0 z-40 bg-overlay backdrop-blur-sm" />
           <DialogPrimitive.Content className="brand-sheet fixed bottom-0 left-1/2 z-50 w-full max-w-lg -translate-x-1/2 rounded-t-lg p-6 focus:outline-none sm:bottom-auto sm:top-1/2 sm:-translate-y-1/2 sm:rounded-lg">
             <div className="mb-3 flex items-center justify-between">
-              <DialogPrimitive.Title className="font-display text-xl font-bold">Settings</DialogPrimitive.Title>
+              <DialogPrimitive.Title className="font-display text-xl font-bold">
+                Settings
+              </DialogPrimitive.Title>
               <DialogPrimitive.Close asChild>
-                <Button type="button" variant="ghost" size="icon" aria-label="Close settings"><X /></Button>
+                <Button type="button" variant="ghost" size="icon" aria-label="Close settings">
+                  <X />
+                </Button>
               </DialogPrimitive.Close>
             </div>
-            <Toggle label="Light mode" checked={settings.theme === "light"} onChange={(v) => onSettings({ theme: v ? "light" : "dark" })} />
-            <Toggle label="Sound FX" checked={settings.sound} onChange={(v) => onSettings({ sound: v })} />
-            <Toggle label="Haptics" checked={settings.haptics} onChange={(v) => onSettings({ haptics: v })} />
-            <Toggle label="Color Blind Assist" checked={settings.colorBlind} onChange={(v) => onSettings({ colorBlind: v })} />
+            <Toggle
+              label="Light mode"
+              checked={settings.theme === "light"}
+              onChange={(v) => onSettings({ theme: v ? "light" : "dark" })}
+            />
+            <Toggle
+              label="Sound FX"
+              checked={settings.sound}
+              onChange={(v) => onSettings({ sound: v })}
+            />
+            <Toggle
+              label="Haptics"
+              checked={settings.haptics}
+              onChange={(v) => onSettings({ haptics: v })}
+            />
+            <Toggle
+              label="Colour + Texture"
+              checked={settings.colorBlind}
+              onChange={(v) => onSettings({ colorBlind: v })}
+            />
+            <p className="mt-2 text-sm text-muted-foreground">
+              Follow the tilt and spacing of woven threads as well as colour. No destination
+              numbers.
+            </p>
           </DialogPrimitive.Content>
         </DialogPrimitive.Portal>
       </DialogPrimitive.Root>
@@ -309,7 +344,15 @@ function HomeScreen({
   );
 }
 
-function BrandStat({ label, value, tone }: { label: string; value: string; tone: "cyan" | "violet" | "pink" }) {
+function BrandStat({
+  label,
+  value,
+  tone,
+}: {
+  label: string;
+  value: string;
+  tone: "cyan" | "violet" | "pink";
+}) {
   const toneClass = {
     cyan: "text-brand-cyan",
     violet: "text-brand-violet",
@@ -317,7 +360,9 @@ function BrandStat({ label, value, tone }: { label: string; value: string; tone:
   }[tone];
   return (
     <div className="min-w-0 px-1">
-      <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">{label}</p>
+      <p className="text-[9px] font-bold uppercase tracking-[0.16em] text-muted-foreground">
+        {label}
+      </p>
       <p className={`mt-1 truncate text-xs font-bold ${toneClass}`}>{value}</p>
     </div>
   );
@@ -454,9 +499,9 @@ function GalleryScreen({
   );
   const previews = useMemo(() => {
     const m: Record<string, string> = {};
-    for (const l of LEVELS) m[l.id] = generatePreview(l, 160);
+    for (const l of LEVELS) m[l.id] = generatePreview(l, 160, save.settings.colorBlind);
     return m;
-  }, []);
+  }, [save.settings.colorBlind]);
 
   return (
     <div className="mx-auto min-h-dvh max-w-md px-5 py-8">
@@ -547,9 +592,14 @@ function GameScreen({
   const [resetToken, setResetToken] = useState(0);
   const [victory, setVictory] = useState(false);
   const [goalExpanded, setGoalExpanded] = useState(false);
+  const [undoToken, setUndoToken] = useState(0);
+  const [canUndo, setCanUndo] = useState(false);
   const campaignAttemptRef = useRef<ReturnType<typeof startCampaignAttempt> | null>(null);
   const trackedBoardRef = useRef<string | null>(null);
-  const goalPreview = useMemo(() => generatePreview(level, 220), [level.id]);
+  const goalPreview = useMemo(
+    () => generatePreview(level, 440, save.settings.colorBlind),
+    [level, save.settings.colorBlind],
+  );
 
   useEffect(() => {
     setProgress(0);
@@ -605,18 +655,27 @@ function GameScreen({
         </div>
       </header>
 
-      <div className="relative flex flex-1 items-center justify-center">
+      <p className="mb-3 text-center text-sm text-muted-foreground">
+        {save.settings.colorBlind
+          ? "Follow the threads: tilt changes across, spacing changes down."
+          : "Swap, explore, and follow the colour flow. Take your time."}
+      </p>
+      <div className="relative flex flex-1 items-center justify-center pt-28">
         <button
           type="button"
           onClick={() => setGoalExpanded((v) => !v)}
           aria-label={goalExpanded ? "Shrink goal preview" : "Enlarge goal preview"}
           className="glass-panel absolute left-0 top-0 z-10 flex items-center gap-2 rounded-xl px-2 py-1.5 transition"
-          title="Goal gradient — arrange tiles to match"
+          title="Goal tapestry — arrange tiles to match"
         >
           <img
             src={goalPreview}
-            alt="Goal gradient preview"
-            className={`rounded-md transition-all ${goalExpanded ? "h-24 w-24" : "h-9 w-9"}`}
+            alt={
+              save.settings.colorBlind
+                ? "Goal colour and woven texture preview"
+                : "Goal gradient preview"
+            }
+            className={`rounded-md transition-all ${goalExpanded ? "h-56 w-56" : "h-12 w-12"}`}
             style={{ imageRendering: "pixelated" as const }}
           />
           <span
@@ -640,6 +699,9 @@ function GameScreen({
           }}
           hintToken={hintToken}
           resetToken={resetToken}
+          undoToken={undoToken}
+          onUndoAvailable={setCanUndo}
+          onUndo={() => setMoves((m) => Math.max(0, m - 1))}
         />
       </div>
 
@@ -649,22 +711,30 @@ function GameScreen({
             className="mb-2 flex items-center justify-between text-xs"
             style={{ color: "var(--cw-muted)" }}
           >
-            <span className="sr-only" aria-live="polite" aria-atomic="true">
-              {Math.round(progress * 100)} percent woven, {moves} moves
-            </span>
-            <span>{Math.round(progress * 100)}% woven</span>
-            <span>{moves} moves</span>
+            <span className="text-muted-foreground">At your own pace</span>
+            <Button
+              variant="ghost"
+              className="min-h-11"
+              disabled={!canUndo || victory}
+              onClick={() => setUndoToken((t) => t + 1)}
+              aria-label="Undo last swap"
+            >
+              ↶ Undo
+            </Button>
             <button
               onClick={() => setHintToken((t) => t + 1)}
-              className="font-display rounded-md bg-white/10 px-3 py-1 text-xs uppercase tracking-wider hover:bg-white/20"
+              className="min-h-11 rounded-md bg-secondary px-3 py-2 text-sm text-secondary-foreground hover:bg-accent"
               aria-label="Show hint"
             >
               ✨ Hint
             </button>
           </div>
-          <div className="h-2 w-full overflow-hidden rounded-full bg-white/10">
+          <div
+            className="h-2 w-full overflow-hidden rounded-full bg-muted"
+            aria-label="Tapestry progress"
+          >
             <div
-              className="h-full rounded-full bg-gradient-to-r from-amber-300 via-fuchsia-400 to-cyan-300 transition-all duration-300"
+              className="h-full rounded-full bg-primary transition-all duration-300 motion-reduce:transition-none"
               style={{ width: `${Math.round(progress * 100)}%` }}
             />
           </div>
@@ -675,6 +745,7 @@ function GameScreen({
         <VictoryModal
           level={level}
           moves={moves}
+          textures={save.settings.colorBlind}
           onNext={() => onNext(level.id)}
           onGallery={onBack}
         />
@@ -686,15 +757,17 @@ function GameScreen({
 function VictoryModal({
   level,
   moves,
+  textures,
   onNext,
   onGallery,
 }: {
   level: LevelDef;
   moves: number;
+  textures: boolean;
   onNext: () => void;
   onGallery: () => void;
 }) {
-  const preview = useMemo(() => generatePreview(level, 280), [level]);
+  const preview = useMemo(() => generatePreview(level, 440, textures), [level, textures]);
   return (
     <DialogPrimitive.Root
       open
@@ -726,7 +799,13 @@ function VictoryModal({
           <DialogPrimitive.Title className="font-display title-shimmer mt-2 text-3xl font-extrabold">
             Stunning tapestry complete!
           </DialogPrimitive.Title>
-          <p className="mt-2 text-sm text-white/70">Woven in {moves} moves.</p>
+          <p className="mt-2 text-sm text-muted-foreground">
+            A little colour, a little discovery. Beautifully woven.
+          </p>
+          <details className="mt-3 text-sm text-muted-foreground">
+            <summary className="cursor-pointer">View my moves</summary>
+            <p className="mt-2">Woven in {moves} moves.</p>
+          </details>
           <div className="mt-6 flex flex-col gap-3">
             <button
               onClick={onNext}
@@ -776,19 +855,19 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   {
     icon: "🌈",
     title: "Follow the gradient",
-    body: "Colors should fade smoothly from one anchor to the next. If a tile breaks the flow, it belongs somewhere else. Look at its neighbors above, below, left and right — the right home will feel obvious.",
+    body: "Colours fade smoothly between anchors. Prefer another way to see the pattern? Enable Colour + Texture in Settings: thread tilt changes across the board, and spacing changes down. Match the enlarged goal tapestry at your own pace.",
     visual: "grid",
   },
   {
     icon: "📈",
     title: "Watch your progress",
-    body: "The bar at the bottom shows how much of the tapestry is woven. Each correct tile lights it up. There are no wrong moves — only steps closer to the finished pattern.",
+    body: "The quiet bar shows your tapestry taking shape, without scores or a countdown. Experiment freely: Undo restores your last swap. You can undo several swaps in a row.",
     visual: "progress",
   },
   {
     icon: "✨",
     title: "Stuck? Ask for a hint",
-    body: "Tap the ✨ Hint button anytime to see where a misplaced tile wants to go. Tap ↺ to reshuffle the level, 🔊 to mute, and ? to revisit this guide.",
+    body: "Tap ✨ Hint anytime for guidance — hints are free and have no penalty. Undo takes back a swap. Tap ↺ to reshuffle, 🔊 to mute, and ? to revisit this guide.",
     visual: "hint",
   },
   {
@@ -926,8 +1005,8 @@ function TutorialVisual({ kind }: { kind: TutorialStep["visual"] }) {
     return (
       <div className="rounded-2xl p-4" style={{ background: "var(--cw-glass-border)" }}>
         <div className="mb-2 flex justify-between text-xs" style={{ color: "var(--cw-muted)" }}>
-          <span>62% woven</span>
-          <span>14 moves</span>
+          <span>At your own pace</span>
+          <span>↶ Undo · ✨ Hint</span>
         </div>
         <div
           className="h-3 w-full overflow-hidden rounded-full"

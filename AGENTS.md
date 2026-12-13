@@ -11,3 +11,6 @@
 ## Campaign analytics
 - Campaign events use validated, write-only database RPCs with short-lived session capabilities; never expose campaign tables or associate events with account identifiers, so guest play stays private.
 - Initialize browser attribution after hydration and track each puzzle attempt in GameScreen, so resets and next-level navigation follow the same event path.
+## Puzzle accessibility
+- Share texture rendering between board tiles and goal previews via src/utils/weave.ts so both convey the same non-numeric cues.
+- Keep swap history inside GameBoard and use one validated swap helper for keyboard, pointer, and Undo so anchors remain fixed on every path.

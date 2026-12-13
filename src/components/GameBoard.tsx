@@ -9,6 +9,7 @@ import {
 } from "../utils/colors";
 import { playDragHum, playSwap, playTap, unlockAudio } from "../utils/audio";
 import { haptics } from "../utils/haptics";
+import { drawWeave, swapTileContents } from "../utils/weave";
 
 type Tile = {
   /** Logical grid coords */
@@ -39,6 +40,9 @@ export type GameBoardProps = {
   onComplete: () => void;
   hintToken: number; // increments to trigger a hint
   resetToken: number; // increments to reshuffle
+  undoToken: number;
+  onUndoAvailable: (available: boolean) => void;
+  onUndo: () => void;
 };
 
 const ANIM_MS = 150;
@@ -51,6 +55,9 @@ export function GameBoard({
   onComplete,
   hintToken,
   resetToken,
+  undoToken,
+  onUndoAvailable,
+  onUndo,
 }: GameBoardProps) {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const wrapRef = useRef<HTMLDivElement | null>(null);
@@ -69,6 +76,7 @@ export function GameBoard({
   } | null>(null);
   const hintRef = useRef<{ idx: number; start: number } | null>(null);
   const completedRef = useRef(false);
+  const historyRef = useRef<[number, number][]>([]);
   const keyboardFocusRef = useRef(0);
   const keyboardSelectedRef = useRef<number | null>(null);
   const [announcement, setAnnouncement] = useState("");
@@ -115,6 +123,8 @@ export function GameBoard({
       [a.targetIndex, b.targetIndex] = [b.targetIndex, a.targetIndex];
     }
     tilesRef.current = tiles;
+    historyRef.current = [];
+    onUndoAvailable(false);
     completedRef.current = false;
     hintRef.current = null;
     keyboardFocusRef.current = 0;
@@ -123,6 +133,28 @@ export function GameBoard({
     reportProgress();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [level.id, resetToken]);
+
+  useEffect(() => {
+    if (!undoToken || completedRef.current) return;
+    const last = historyRef.current.pop();
+    if (!last) return;
+    dragRef.current?.hum?.stop();
+    dragRef.current = null;
+    keyboardSelectedRef.current = null;
+    hintRef.current = null;
+    if (swapTileContents(tilesRef.current, last[0], last[1])) {
+      for (const index of last) {
+        const tile = tilesRef.current[index];
+        lerpFrom(tile, tile.col, tile.row - 0.06, tile.col, tile.row);
+      }
+      onUndo();
+      reportProgress();
+      playTap();
+      setAnnouncement("Last swap undone. Try another arrangement.");
+    }
+    onUndoAvailable(historyRef.current.length > 0);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [undoToken]);
 
   // Hint
   useEffect(() => {
@@ -217,7 +249,7 @@ export function GameBoard({
 
       // Draw stationary tiles first (skip dragged tile, draw last on top)
       let dragTile: Tile | null = null;
-      let hoverIdx: number | null = drag?.hoverIdx ?? null;
+      const hoverIdx: number | null = drag?.hoverIdx ?? null;
 
       for (let i = 0; i < tiles.length; i++) {
         const t = tiles[i];
@@ -397,8 +429,9 @@ export function GameBoard({
       playTap();
       return;
     }
-    [a.color, b.color] = [b.color, a.color];
-    [a.targetIndex, b.targetIndex] = [b.targetIndex, a.targetIndex];
+    if (!swapTileContents(tiles, drag.tileIdx, dropIdx)) return;
+    historyRef.current.push([drag.tileIdx, dropIdx]);
+    onUndoAvailable(true);
     lerpFrom(a, fromVisualX, fromVisualY, a.col, a.row);
     lerpFrom(b, b.col, b.row - 0.06, b.col, b.row);
     playSwap();
@@ -480,8 +513,9 @@ export function GameBoard({
       }
       const other = tiles[selected];
       if (!other || tile.anchor) return;
-      [other.color, tile.color] = [tile.color, other.color];
-      [other.targetIndex, tile.targetIndex] = [tile.targetIndex, other.targetIndex];
+      if (!swapTileContents(tiles, selected, current)) return;
+      historyRef.current.push([selected, current]);
+      onUndoAvailable(true);
       keyboardSelectedRef.current = null;
       playSwap();
       haptics.swap();
@@ -609,30 +643,20 @@ function drawTile(
   ctx.fillRect(px, py, ps, ps);
   ctx.restore();
 
+  if (colorBlind) drawWeave(ctx, px, py, ps, tile.targetIndex, level.cols, level.rows);
+
   if (tile.anchor) {
     // elegant center pin
     const cx = px + ps / 2;
     const cy = py + ps / 2;
     const lum = 0.299 * tile.color.r + 0.587 * tile.color.g + 0.114 * tile.color.b;
     ctx.beginPath();
-    ctx.arc(cx, cy, Math.max(3, ps * 0.06), 0, Math.PI * 2);
+    ctx.arc(cx, cy, Math.max(4, ps * 0.08), 0, Math.PI * 2);
+    ctx.strokeStyle = lum > 140 ? "rgba(255,255,255,0.95)" : "rgba(15,15,22,0.95)";
+    ctx.lineWidth = Math.max(2, ps * 0.04);
     ctx.fillStyle = lum > 140 ? "rgba(15,15,22,0.55)" : "rgba(255,255,255,0.7)";
     ctx.fill();
-  }
-
-  // Color blind assist: target symbol/coords
-  if (colorBlind) {
-    const targetCoord = {
-      c: tile.targetIndex % level.cols,
-      r: Math.floor(tile.targetIndex / level.cols),
-    };
-    const label = `${targetCoord.c + 1},${targetCoord.r + 1}`;
-    const lum = 0.299 * tile.color.r + 0.587 * tile.color.g + 0.114 * tile.color.b;
-    ctx.fillStyle = lum > 140 ? "rgba(15,15,22,0.85)" : "rgba(255,255,255,0.9)";
-    ctx.font = `${Math.max(10, ps * 0.22)}px Outfit, Inter, sans-serif`;
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(label, px + ps / 2, py + ps / 2);
+    ctx.stroke();
   }
 
   // Correctness check ring (subtle)
@@ -648,7 +672,7 @@ function drawTile(
 }
 
 /** Tiny gradient preview as a data URL — useful for the Level Gallery. */
-export function generatePreview(level: LevelDef, sizePx = 128): string {
+export function generatePreview(level: LevelDef, sizePx = 128, textures = false): string {
   if (typeof document === "undefined") return "";
   const c = document.createElement("canvas");
   c.width = sizePx;
@@ -660,6 +684,8 @@ export function generatePreview(level: LevelDef, sizePx = 128): string {
     for (let cIdx = 0; cIdx < level.cols; cIdx++) {
       ctx.fillStyle = rgbToCss(targetColor(level, cIdx, r));
       ctx.fillRect(cIdx * cell, r * cell, cell + 1, cell + 1);
+      if (textures)
+        drawWeave(ctx, cIdx * cell, r * cell, cell, r * level.cols + cIdx, level.cols, level.rows);
     }
   }
   return c.toDataURL("image/png");

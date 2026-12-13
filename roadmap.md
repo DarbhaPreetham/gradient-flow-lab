@@ -42,5 +42,5 @@
 - [x] Remove reactive correctness feedback and improve texture-only play.
 - [x] Add shareable completion badges without speed penalties.
 - [x] Test the release (desktop/phone, completion, clipboard sharing and fallbacks; 9 tests pass).
-- [ ] Request publishing after final checks.
+- [x] Requested publishing after final checks; deployment completion is not yet verified.
 - [ ] Multiplayer mode selection; awaits owner choice.

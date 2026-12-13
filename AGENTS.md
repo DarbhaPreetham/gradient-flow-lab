@@ -14,3 +14,5 @@
 ## Puzzle accessibility
 - Share texture rendering between board tiles and goal previews via src/utils/weave.ts so both convey the same non-numeric cues.
 - Keep swap history inside GameBoard and use one validated swap helper for keyboard, pointer, and Undo so anchors remain fixed on every path.
+## Typography
+- Define display and interface fonts in src/styles.css and load the matching families in the root head, so all screens retain consistent typography.

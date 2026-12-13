@@ -12,8 +12,8 @@ Keep clear space equal to one outer tile around the logo. Do not recolor individ
 
 ## Typography
 
-- **Display:** Syne 700–800 for the ChromoWeave name and important celebrations.
-- **Interface:** Space Grotesk 400–700 for controls, progress, level names, and longer copy.
+- **Display:** Outfit for the ChromoWeave name and important celebrations, retaining the original approachable typography.
+- **Interface:** Inter for controls, progress, level names, and longer copy; keep text simple and soothing to read.
 - Letter spacing is neutral for normal text. Small uppercase labels may use generous positive spacing.
 
 ## Core palette

@@ -35,6 +35,7 @@ type Tile = {
 export type GameBoardProps = {
   level: LevelDef;
   colorBlind: boolean;
+  textureOnly?: boolean;
   onProgress: (pct: number) => void;
   onMove: () => void;
   onComplete: () => void;
@@ -50,6 +51,7 @@ const ANIM_MS = 150;
 export function GameBoard({
   level,
   colorBlind,
+  textureOnly = false,
   onProgress,
   onMove,
   onComplete,
@@ -261,7 +263,7 @@ export function GameBoard({
         const y = pad + t.dy * tile;
         let scale = 1;
         if (hoverIdx === i) scale = 0.9;
-        drawTile(ctx, x, y, tile, t, scale, level, colorBlind, false);
+        drawTile(ctx, x, y, tile, t, scale, level, colorBlind, false, textureOnly);
       }
 
       // Hint glow
@@ -302,14 +304,14 @@ export function GameBoard({
       if (dragTile && drag) {
         const x = drag.curX - tile / 2;
         const y = drag.curY - tile / 2;
-        drawTile(ctx, x, y, tile, dragTile, 1.08, level, colorBlind, true);
+        drawTile(ctx, x, y, tile, dragTile, 1.08, level, colorBlind, true, textureOnly);
       }
 
       raf = requestAnimationFrame(draw);
     };
     raf = requestAnimationFrame(draw);
     return () => cancelAnimationFrame(raf);
-  }, [level, colorBlind]);
+  }, [level, colorBlind, textureOnly]);
 
   function reportProgress() {
     const tiles = tilesRef.current;
@@ -610,6 +612,7 @@ function drawTile(
   level: LevelDef,
   colorBlind: boolean,
   floating: boolean,
+  textureOnly: boolean,
 ) {
   const inset = size * (1 - scale) * 0.5 + 2;
   const px = x + inset;
@@ -628,7 +631,7 @@ function drawTile(
     ctx.shadowOffsetY = 2;
   }
   roundRect(ctx, px, py, ps, ps, radius);
-  ctx.fillStyle = rgbToCss(tile.color);
+  ctx.fillStyle = textureOnly ? "#e4e4ed" : rgbToCss(tile.color);
   ctx.fill();
   ctx.restore();
 
@@ -649,7 +652,9 @@ function drawTile(
     // elegant center pin
     const cx = px + ps / 2;
     const cy = py + ps / 2;
-    const lum = 0.299 * tile.color.r + 0.587 * tile.color.g + 0.114 * tile.color.b;
+    const lum = textureOnly
+      ? 228
+      : 0.299 * tile.color.r + 0.587 * tile.color.g + 0.114 * tile.color.b;
     ctx.beginPath();
     ctx.arc(cx, cy, Math.max(4, ps * 0.08), 0, Math.PI * 2);
     ctx.strokeStyle = lum > 140 ? "rgba(255,255,255,0.95)" : "rgba(15,15,22,0.95)";
@@ -658,21 +663,15 @@ function drawTile(
     ctx.fill();
     ctx.stroke();
   }
-
-  // Correctness check ring (subtle)
-  const correctIdx = tile.row * level.cols + tile.col;
-  if (!tile.anchor && tile.targetIndex === correctIdx) {
-    ctx.save();
-    ctx.strokeStyle = "rgba(255,255,255,0.25)";
-    ctx.lineWidth = 1;
-    roundRect(ctx, px + 1, py + 1, ps - 2, ps - 2, radius - 1);
-    ctx.stroke();
-    ctx.restore();
-  }
 }
 
 /** Tiny gradient preview as a data URL — useful for the Level Gallery. */
-export function generatePreview(level: LevelDef, sizePx = 128, textures = false): string {
+export function generatePreview(
+  level: LevelDef,
+  sizePx = 128,
+  textures = false,
+  textureOnly = false,
+): string {
   if (typeof document === "undefined") return "";
   const c = document.createElement("canvas");
   c.width = sizePx;
@@ -682,7 +681,7 @@ export function generatePreview(level: LevelDef, sizePx = 128, textures = false)
   const cell = sizePx / Math.max(level.cols, level.rows);
   for (let r = 0; r < level.rows; r++) {
     for (let cIdx = 0; cIdx < level.cols; cIdx++) {
-      ctx.fillStyle = rgbToCss(targetColor(level, cIdx, r));
+      ctx.fillStyle = textureOnly ? "#e4e4ed" : rgbToCss(targetColor(level, cIdx, r));
       ctx.fillRect(cIdx * cell, r * cell, cell + 1, cell + 1);
       if (textures)
         drawWeave(ctx, cIdx * cell, r * cell, cell, r * level.cols + cIdx, level.cols, level.rows);

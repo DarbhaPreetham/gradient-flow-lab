@@ -18,3 +18,7 @@
 - Define display and interface fonts in src/styles.css and load the matching families in the root head, so all screens retain consistent typography.
 ## Logo assets
 - Derive the home logo and app icons from the complete woven symbol, preserving all three tile rows and transparent margins so the artwork never appears cropped.
+
+## Relaxed rewards
+- Award shareable badges from completed level difficulty only, never speed, moves, or hints, so accessibility assistance carries no penalty.
+- Keep texture-focus backgrounds and previews identical and omit live correctness indicators so colour matching is optional and exploration is not punished.

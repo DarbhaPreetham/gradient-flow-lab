@@ -37,3 +37,10 @@
 - [x] Add Undo for pointer and keyboard swaps; soften progress and tutorial feedback.
 - [x] Test texture and Undo rules and verify the game in the browser.
 - [ ] Validate texture distinguishability with the owner's colourblind cousin; awaits player feedback.
+
+## Player feedback release
+- [x] Remove reactive correctness feedback and improve texture-only play.
+- [x] Add shareable completion badges without speed penalties.
+- [x] Test the release (desktop/phone, completion, clipboard sharing and fallbacks; 9 tests pass).
+- [ ] Request publishing after final checks.
+- [ ] Multiplayer mode selection; awaits owner choice.

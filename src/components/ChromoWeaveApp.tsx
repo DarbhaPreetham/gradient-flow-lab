@@ -6,6 +6,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { completionBadge } from "../utils/badges";
 import { LEVELS, type Difficulty, type LevelDef } from "../utils/colors";
 import { GameBoard, generatePreview } from "./GameBoard";
 import { loadSave, saveSave, type SaveData } from "../utils/storage";
@@ -587,7 +588,7 @@ function GameScreen({
   onToggleSound: () => void;
   onShowTutorial: () => void;
 }) {
-  const [progress, setProgress] = useState(0);
+  const [textureOnly, setTextureOnly] = useState(false);
   const [moves, setMoves] = useState(0);
   const [hintToken, setHintToken] = useState(0);
   const [resetToken, setResetToken] = useState(0);
@@ -598,12 +599,11 @@ function GameScreen({
   const campaignAttemptRef = useRef<ReturnType<typeof startCampaignAttempt> | null>(null);
   const trackedBoardRef = useRef<string | null>(null);
   const goalPreview = useMemo(
-    () => generatePreview(level, 440, save.settings.colorBlind),
-    [level, save.settings.colorBlind],
+    () => generatePreview(level, 440, save.settings.colorBlind || textureOnly, textureOnly),
+    [level, save.settings.colorBlind, textureOnly],
   );
 
   useEffect(() => {
-    setProgress(0);
     setMoves(0);
     setVictory(false);
     const boardKey = `${level.id}:${resetToken}`;
@@ -657,10 +657,23 @@ function GameScreen({
       </header>
 
       <p className="mb-3 text-center text-sm text-muted-foreground">
-        {save.settings.colorBlind
+        {save.settings.colorBlind || textureOnly
           ? "Follow the threads: tilt changes across, spacing changes down."
           : "Swap, explore, and follow the colour flow. Take your time."}
       </p>
+      <Button
+        variant="ghost"
+        className="mb-2 min-h-11 self-center"
+        aria-pressed={textureOnly}
+        onClick={() => setTextureOnly((v) => !v)}
+      >
+        {textureOnly ? "Texture focus on — show colours" : "Try texture focus — no colour matching"}
+      </Button>
+      {textureOnly && (
+        <p className="mb-2 text-center text-sm text-muted-foreground">
+          Match the tilt and spacing of the threads to the goal. Colours are not needed.
+        </p>
+      )}
       <div className="relative flex flex-1 items-center justify-center pt-28">
         <button
           type="button"
@@ -672,7 +685,7 @@ function GameScreen({
           <img
             src={goalPreview}
             alt={
-              save.settings.colorBlind
+              save.settings.colorBlind || textureOnly
                 ? "Goal colour and woven texture preview"
                 : "Goal gradient preview"
             }
@@ -688,8 +701,9 @@ function GameScreen({
         </button>
         <GameBoard
           level={level}
-          colorBlind={save.settings.colorBlind}
-          onProgress={setProgress}
+          colorBlind={save.settings.colorBlind || textureOnly}
+          textureOnly={textureOnly}
+          onProgress={() => {}}
           onMove={() => setMoves((m) => m + 1)}
           onComplete={() => {
             campaignAttemptRef.current?.complete();
@@ -730,15 +744,9 @@ function GameScreen({
               ✨ Hint
             </button>
           </div>
-          <div
-            className="h-2 w-full overflow-hidden rounded-full bg-muted"
-            aria-label="Tapestry progress"
-          >
-            <div
-              className="h-full rounded-full bg-primary transition-all duration-300 motion-reduce:transition-none"
-              style={{ width: `${Math.round(progress * 100)}%` }}
-            />
-          </div>
+          <p className="text-center text-xs text-muted-foreground">
+            Explore freely. No timer, no falling progress bar.
+          </p>
         </div>
       </footer>
 
@@ -746,7 +754,8 @@ function GameScreen({
         <VictoryModal
           level={level}
           moves={moves}
-          textures={save.settings.colorBlind}
+          textures={save.settings.colorBlind || textureOnly}
+          textureOnly={textureOnly}
           onNext={() => onNext(level.id)}
           onGallery={onBack}
         />
@@ -759,16 +768,45 @@ function VictoryModal({
   level,
   moves,
   textures,
+  textureOnly,
   onNext,
   onGallery,
 }: {
   level: LevelDef;
   moves: number;
   textures: boolean;
+  textureOnly: boolean;
   onNext: () => void;
   onGallery: () => void;
 }) {
-  const preview = useMemo(() => generatePreview(level, 440, textures), [level, textures]);
+  const preview = useMemo(
+    () => generatePreview(level, 440, textures, textureOnly),
+    [level, textures, textureOnly],
+  );
+  const badge = completionBadge(level);
+  const [shareStatus, setShareStatus] = useState("");
+  const [manualShare, setManualShare] = useState(false);
+  const shareBadge = async () => {
+    setShareStatus("");
+    setManualShare(false);
+    try {
+      if (navigator.share) {
+        await navigator.share({
+          title: `ChromoWeave · ${badge.title}`,
+          text: badge.text,
+          url: badge.url,
+        });
+        setShareStatus("Badge shared!");
+      } else {
+        await navigator.clipboard.writeText(`${badge.text}\n${badge.url}`);
+        setShareStatus("Badge copied! Paste it into a message to a friend.");
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name === "AbortError") return;
+      setManualShare(true);
+      setShareStatus("Sharing is unavailable here. Copy the message below instead.");
+    }
+  };
   return (
     <DialogPrimitive.Root
       open
@@ -803,6 +841,30 @@ function VictoryModal({
           <p className="mt-2 text-sm text-muted-foreground">
             A little colour, a little discovery. Beautifully woven.
           </p>
+          <div className="mt-4 rounded-2xl border border-border bg-secondary p-3 text-secondary-foreground">
+            <p className="text-sm">🏅 Completion badge earned</p>
+            <p className="font-display text-lg font-semibold">{badge.title}</p>
+            <p className="text-xs">{level.name} · Earned at your own pace</p>
+          </div>
+          <Button
+            variant="secondary"
+            className="mt-3 min-h-11 w-full"
+            onClick={() => void shareBadge()}
+          >
+            Share my badge
+          </Button>
+          <p role="status" className="mt-2 text-sm text-muted-foreground">
+            {shareStatus}
+          </p>
+          {manualShare && (
+            <textarea
+              aria-label="Badge message to copy"
+              readOnly
+              value={`${badge.text}\n${badge.url}`}
+              className="mt-2 min-h-32 w-full rounded-xl bg-secondary p-3 text-sm text-secondary-foreground"
+              onFocus={(e) => e.currentTarget.select()}
+            />
+          )}
           <details className="mt-3 text-sm text-muted-foreground">
             <summary className="cursor-pointer">View my moves</summary>
             <p className="mt-2">Woven in {moves} moves.</p>
@@ -861,8 +923,8 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   },
   {
     icon: "📈",
-    title: "Watch your progress",
-    body: "The quiet bar shows your tapestry taking shape, without scores or a countdown. Experiment freely: Undo restores your last swap. You can undo several swaps in a row.",
+    title: "Explore without pressure",
+    body: "There is no falling progress bar, timer or penalty for exploring. Try Texture focus to match threads without comparing colour shades. Undo restores your last swap, and completing a tapestry earns a badge you can share.",
     visual: "progress",
   },
   {
@@ -1009,15 +1071,9 @@ function TutorialVisual({ kind }: { kind: TutorialStep["visual"] }) {
           <span>At your own pace</span>
           <span>↶ Undo · ✨ Hint</span>
         </div>
-        <div
-          className="h-3 w-full overflow-hidden rounded-full"
-          style={{ background: "var(--cw-glass-bg)" }}
-        >
-          <div
-            className="h-full rounded-full bg-gradient-to-r from-amber-300 via-fuchsia-400 to-cyan-300"
-            style={{ width: "62%" }}
-          />
-        </div>
+        <p className="text-center text-sm text-muted-foreground">
+          No timer. No falling progress bar. Just discovery.
+        </p>
       </div>
     );
   }

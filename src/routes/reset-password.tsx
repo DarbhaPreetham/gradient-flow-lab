@@ -6,9 +6,9 @@ import { supabase } from "@/integrations/supabase/client";
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
     meta: [
-      { title: "Reset password — ChromoWeave" },
+      { title: "Reset password | ChromoWeave" },
       { name: "description", content: "Set a new password for your ChromoWeave account." },
-      { property: "og:title", content: "Reset password — ChromoWeave" },
+      { property: "og:title", content: "Reset password | ChromoWeave" },
       { property: "og:description", content: "Set a new password for your ChromoWeave account." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },

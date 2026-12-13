@@ -85,7 +85,7 @@ export function AuthScreen({
           },
         });
         if (error) throw error;
-        setInfo("Account created. Check your email to confirm — then sign in.");
+        setInfo("Account created. Check your email to confirm, then sign in.");
         setMode("signin");
       } else {
         const cleanPw = passwordSchema.parse(password);

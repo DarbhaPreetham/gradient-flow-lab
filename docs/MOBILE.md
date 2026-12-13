@@ -8,8 +8,8 @@ ChromoWeave is a web app first, but it can run as a PWA and as wrapped native ap
 
 The PWA is already configured:
 
-- `public/manifest.webmanifest` — app metadata, icons, theme colors.
-- `public/icons/` — 192×192, 512×512, and maskable icons.
+- `public/manifest.webmanifest`: app metadata, icons, theme colors.
+- `public/icons/`: 192×192, 512×512, and maskable icons.
 - Service-worker behavior and offline support depend on the hosting platform.
 
 Users can "Add to Home Screen" from the published URL:

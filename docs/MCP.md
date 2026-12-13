@@ -1,6 +1,6 @@
 # ChromoWeave MCP Agent Integration
 
-ChromoWeave exposes an OAuth-protected MCP (Model Context Protocol) server so agents like Claude, ChatGPT, or Codex can read a signed-in player's profile and progress — and reset progress when explicitly confirmed.
+ChromoWeave exposes an OAuth-protected MCP (Model Context Protocol) server so agents like Claude, ChatGPT, or Codex can read a signed-in player's profile and progress, and reset progress when explicitly confirmed.
 
 ---
 

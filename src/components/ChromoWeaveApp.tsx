@@ -6,7 +6,13 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { completionBadge } from "../utils/badges";
+import {
+  JOURNEY_CHAPTERS,
+  chapterRewardForLevel,
+  completionBadge,
+  isChapterComplete,
+} from "../utils/badges";
+import { LevelJourney } from "./LevelJourney";
 import { LEVELS, type Difficulty, type LevelDef } from "../utils/colors";
 import { GameBoard, generatePreview } from "./GameBoard";
 import { loadSave, saveSave, type SaveData } from "../utils/storage";
@@ -159,7 +165,7 @@ export function ChromoWeaveApp() {
           onShowTutorial={() => setShowTutorial(true)}
           settings={save.settings}
           onSettings={updateSettings}
-          completedCount={save.completed.length}
+          completed={save.completed}
           auth={auth}
           onAuth={() => setScreen({ kind: "auth" })}
           onSignOut={async () => {
@@ -207,7 +213,7 @@ function HomeScreen({
   onShowTutorial,
   settings,
   onSettings,
-  completedCount,
+  completed,
   auth,
   onAuth,
   onSignOut,
@@ -217,12 +223,16 @@ function HomeScreen({
   onShowTutorial: () => void;
   settings: SaveData["settings"];
   onSettings: (p: Partial<SaveData["settings"]>) => void;
-  completedCount: number;
+  completed: readonly string[];
   auth: ReturnType<typeof useAuth>;
   onAuth: () => void;
   onSignOut: () => void | Promise<void>;
 }) {
   const [settingsOpen, setSettingsOpen] = useState(false);
+  const completedCount = completed.length;
+  const chapterBadgeCount = JOURNEY_CHAPTERS.filter((chapter) =>
+    isChapterComplete(chapter, completed),
+  ).length;
   const nextLevel = Math.min(completedCount + 1, LEVELS.length);
 
   return (
@@ -282,7 +292,7 @@ function HomeScreen({
             <Settings2 aria-hidden="true" /> Settings
           </Button>
           <Button type="button" variant="weave" size="touch" onClick={() => onGallery()}>
-            <Images aria-hidden="true" /> Gallery
+            <Images aria-hidden="true" /> Journey
           </Button>
         </div>
         <Button
@@ -298,8 +308,11 @@ function HomeScreen({
       <footer className="relative z-10 grid grid-cols-3 border-t border-brand-line pt-4 text-center">
         <BrandStat label="Woven" value={`${completedCount}/${LEVELS.length}`} tone="cyan" />
         <BrandStat label="Next" value={`Level ${nextLevel}`} tone="violet" />
-        <BrandStat label="Collection" value="Original" tone="pink" />
+        <BrandStat label="Badges" value={`${completedCount}/${LEVELS.length}`} tone="pink" />
       </footer>
+      <p className="relative z-10 mt-2 text-center text-[10px] text-muted-foreground">
+        {chapterBadgeCount}/3 chapter badges earned
+      </p>
 
       <DialogPrimitive.Root open={settingsOpen} onOpenChange={setSettingsOpen}>
         <DialogPrimitive.Portal>
@@ -495,74 +508,41 @@ function GalleryScreen({
   onBack: () => void;
   onPick: (id: string) => void;
 }) {
-  const levels = useMemo(
-    () => (filter ? LEVELS.filter((l) => l.difficulty === filter) : LEVELS),
-    [filter],
-  );
-  const previews = useMemo(() => {
-    const m: Record<string, string> = {};
-    for (const l of LEVELS) m[l.id] = generatePreview(l, 160, save.settings.colorBlind);
-    return m;
-  }, [save.settings.colorBlind]);
+  const chapterBadgeCount = JOURNEY_CHAPTERS.filter((chapter) =>
+    isChapterComplete(chapter, save.completed),
+  ).length;
 
   return (
     <div className="mx-auto min-h-dvh max-w-md px-5 py-8">
-      <header className="mb-6 flex items-center justify-between">
+      <header className="mb-5 grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2">
         <button
           onClick={onBack}
-          className="glass-panel min-h-11 rounded-xl px-4 py-2 text-sm font-medium text-white/90"
+          className="glass-panel min-h-11 justify-self-start rounded-xl px-4 py-2 text-sm font-medium"
           aria-label="Back to home"
         >
           ← Home
         </button>
-        <h2 className="font-display text-lg font-bold">
-          {filter ? capitalize(filter) : "Tapestries"}
+        <h2 className="font-display whitespace-nowrap text-lg font-bold">
+          {filter ? `${capitalize(filter)} journey` : "Your journey"}
         </h2>
-        <div className="w-16" />
+        <div />
       </header>
-      <div className="grid grid-cols-2 gap-4">
-        {levels.map((l) => {
-          const locked = !save.unlocked.includes(l.id);
-          const done = save.completed.includes(l.id);
-          return (
-            <button
-              key={l.id}
-              disabled={locked}
-              onClick={() => onPick(l.id)}
-              className={`glass-panel relative aspect-square overflow-hidden rounded-2xl p-3 text-left transition ${locked ? "opacity-50" : "hover:scale-[1.02]"}`}
-            >
-              <div
-                className="absolute inset-0 -z-10"
-                style={{
-                  backgroundImage: `url(${previews[l.id]})`,
-                  backgroundSize: "cover",
-                  filter: locked ? "blur(8px) grayscale(0.4)" : "saturate(1.1)",
-                }}
-              />
-              <div className="absolute inset-0 -z-10 bg-gradient-to-t from-black/70 via-black/0 to-black/0" />
-              <div className="flex h-full flex-col justify-end">
-                <p className="font-display text-[10px] uppercase tracking-widest text-white/70">
-                  {l.difficulty} • {l.cols}×{l.rows}
-                </p>
-                <p className="font-display text-base font-bold text-white drop-shadow">{l.name}</p>
-              </div>
-              {locked && (
-                <span aria-label="locked" className="absolute right-3 top-3 text-2xl">
-                  🔒
-                </span>
-              )}
-              {done && (
-                <span
-                  aria-label="completed"
-                  className="absolute right-3 top-3 text-2xl drop-shadow"
-                >
-                  ✓
-                </span>
-              )}
-            </button>
-          );
-        })}
+      <div className="mb-7 text-center">
+        <p className="text-sm text-muted-foreground">
+          Complete tapestries, collect badges, and discover the next chapter.
+        </p>
+        <p className="mt-2 text-xs font-semibold text-brand-cyan">
+          {save.completed.length}/{LEVELS.length} level badges · {chapterBadgeCount}/3 chapter
+          badges
+        </p>
       </div>
+      <LevelJourney
+        completed={save.completed}
+        unlocked={save.unlocked}
+        colorBlind={save.settings.colorBlind}
+        filter={filter}
+        onPick={onPick}
+      />
     </div>
   );
 }
@@ -589,6 +569,7 @@ function GameScreen({
   onShowTutorial: () => void;
 }) {
   const [textureOnly, setTextureOnly] = useState(false);
+  const [progress, setProgress] = useState(0);
   const [moves, setMoves] = useState(0);
   const [hintToken, setHintToken] = useState(0);
   const [resetToken, setResetToken] = useState(0);
@@ -605,6 +586,7 @@ function GameScreen({
 
   useEffect(() => {
     setMoves(0);
+    setCanUndo(false);
     setVictory(false);
     const boardKey = `${level.id}:${resetToken}`;
     if (trackedBoardRef.current !== boardKey) {
@@ -619,9 +601,9 @@ function GameScreen({
         <button
           onClick={onBack}
           className="glass-panel min-h-11 rounded-xl px-4 py-2 text-sm font-medium"
-          aria-label="Back to gallery"
+          aria-label="Back to level journey"
         >
-          ← Gallery
+          ← Journey
         </button>
         <div className="text-center">
           <p className="font-display text-[10px] uppercase tracking-[0.3em] text-white/60">
@@ -667,7 +649,9 @@ function GameScreen({
         aria-pressed={textureOnly}
         onClick={() => setTextureOnly((v) => !v)}
       >
-        {textureOnly ? "Texture focus on — show colours" : "Try texture focus — no colour matching"}
+        {textureOnly
+          ? "Texture focus on. Show colours"
+          : "Try texture focus without colour matching"}
       </Button>
       {textureOnly && (
         <p className="mb-2 text-center text-sm text-muted-foreground">
@@ -680,7 +664,7 @@ function GameScreen({
           onClick={() => setGoalExpanded((v) => !v)}
           aria-label={goalExpanded ? "Shrink goal preview" : "Enlarge goal preview"}
           className="glass-panel absolute left-0 top-0 z-10 flex items-center gap-2 rounded-xl px-2 py-1.5 transition"
-          title="Goal tapestry — arrange tiles to match"
+          title="Goal tapestry: arrange tiles to match"
         >
           <img
             src={goalPreview}
@@ -703,7 +687,7 @@ function GameScreen({
           level={level}
           colorBlind={save.settings.colorBlind || textureOnly}
           textureOnly={textureOnly}
-          onProgress={() => {}}
+          onProgress={setProgress}
           onMove={() => setMoves((m) => m + 1)}
           onComplete={() => {
             campaignAttemptRef.current?.complete();
@@ -722,11 +706,26 @@ function GameScreen({
 
       <footer className="mt-4">
         <div className="glass-panel rounded-2xl p-4">
+          <div className="mb-2 flex items-center justify-between text-xs font-medium">
+            <span className="text-muted-foreground">Tapestry progress</span>
+            <span className="text-brand-cyan">{progress}% woven</span>
+          </div>
           <div
-            className="mb-2 flex items-center justify-between text-xs"
-            style={{ color: "var(--cw-muted)" }}
+            role="progressbar"
+            aria-label="Tapestry progress"
+            aria-valuemin={0}
+            aria-valuemax={100}
+            aria-valuenow={progress}
+            aria-valuetext={`${progress}% woven`}
+            className="h-2.5 overflow-hidden rounded-full bg-secondary"
           >
-            <span className="text-muted-foreground">At your own pace</span>
+            <div
+              className="h-full rounded-full bg-linear-to-r from-brand-violet to-brand-cyan transition-[width] duration-300"
+              style={{ width: `${progress}%` }}
+            />
+          </div>
+          <div className="mt-2 flex items-center justify-between gap-1">
+            <span className="text-xs text-muted-foreground">No timer</span>
             <Button
               variant="ghost"
               className="min-h-11"
@@ -745,7 +744,7 @@ function GameScreen({
             </button>
           </div>
           <p className="text-center text-xs text-muted-foreground">
-            Explore freely. No timer, no falling progress bar.
+            Explore freely. Undo is here whenever you need it.
           </p>
         </div>
       </footer>
@@ -784,6 +783,8 @@ function VictoryModal({
     [level, textures, textureOnly],
   );
   const badge = completionBadge(level);
+  const chapterReward = chapterRewardForLevel(level);
+  const isFinalLevel = LEVELS.at(-1)?.id === level.id;
   const [shareStatus, setShareStatus] = useState("");
   const [manualShare, setManualShare] = useState(false);
   const shareBadge = async () => {
@@ -842,10 +843,19 @@ function VictoryModal({
             A little colour, a little discovery. Beautifully woven.
           </p>
           <div className="mt-4 rounded-2xl border border-border bg-secondary p-3 text-secondary-foreground">
-            <p className="text-sm">🏅 Completion badge earned</p>
+            <p className="text-sm">{badge.icon} Level badge earned</p>
             <p className="font-display text-lg font-semibold">{badge.title}</p>
             <p className="text-xs">{level.name} · Earned at your own pace</p>
           </div>
+          {chapterReward && (
+            <div className="mt-3 rounded-2xl border border-brand-violet bg-brand-surface p-3">
+              <p className="text-sm">🏆 Chapter complete</p>
+              <p className="font-display text-lg font-semibold text-brand-violet">
+                {chapterReward}
+              </p>
+              <p className="text-xs text-muted-foreground">A special badge for your collection.</p>
+            </div>
+          )}
           <Button
             variant="secondary"
             className="mt-3 min-h-11 w-full"
@@ -874,13 +884,13 @@ function VictoryModal({
               onClick={onNext}
               className="glow-button font-display rounded-2xl px-6 py-4 text-lg font-bold"
             >
-              Next Tapestry →
+              {isFinalLevel ? "View my journey →" : "Next Tapestry →"}
             </button>
             <button
               onClick={onGallery}
               className="glass-panel font-display rounded-2xl px-6 py-3 text-sm font-medium"
             >
-              Back to gallery
+              Back to journey
             </button>
           </div>
         </DialogPrimitive.Content>
@@ -900,19 +910,19 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   {
     icon: "🎨",
     title: "Welcome to ChromoWeave",
-    body: "You are a weaver of light. Each level is a tapestry whose colors have been gently shuffled. Your task is to put every color back into its perfect place — calmly, beautifully, at your own pace.",
+    body: "You are a weaver of light. Each level is a tapestry whose colors have been gently shuffled. Put every color back into its perfect place, calmly and at your own pace.",
     visual: "grid",
   },
   {
     icon: "👆",
     title: "Drag a tile",
-    body: "Press and hold any tile, then drag it onto another tile. When you let go, the two tiles swap colors. There is no timer — take a breath, look at the gradient, and follow the flow of light.",
+    body: "Press and hold any tile, then drag it onto another tile. When you let go, the two tiles swap colors. There is no timer. Take a breath, look at the gradient, and follow the flow of light.",
     visual: "drag",
   },
   {
     icon: "📌",
     title: "Anchor tiles guide you",
-    body: "Tiles marked with a small dot are anchors — they are already in the right place and cannot move. Use them as a compass: every other tile flows smoothly between the anchors.",
+    body: "Tiles marked with a small dot are anchors. They are already in the right place and cannot move. Use them as a compass. Every other tile flows smoothly between the anchors.",
     visual: "anchor",
   },
   {
@@ -923,20 +933,20 @@ const TUTORIAL_STEPS: TutorialStep[] = [
   },
   {
     icon: "📈",
-    title: "Explore without pressure",
-    body: "There is no falling progress bar, timer or penalty for exploring. Try Texture focus to match threads without comparing colour shades. Undo restores your last swap, and completing a tapestry earns a badge you can share.",
+    title: "Watch your tapestry grow",
+    body: "The percentage shows how many movable tiles are in place. There is no timer or penalty for exploring. Try Texture focus to match threads without comparing colour shades. Undo restores your last swap.",
     visual: "progress",
   },
   {
     icon: "✨",
     title: "Stuck? Ask for a hint",
-    body: "Tap ✨ Hint anytime for guidance — hints are free and have no penalty. Undo takes back a swap. Tap ↺ to reshuffle, 🔊 to mute, and ? to revisit this guide.",
+    body: "Tap ✨ Hint anytime for guidance. Hints are free and have no penalty. Undo takes back a swap. Tap ↺ to reshuffle, 🔊 to mute, and ? to revisit this guide.",
     visual: "hint",
   },
   {
     icon: "🏆",
     title: "Complete the tapestry",
-    body: "When every tile is home, the tapestry comes alive — and the next one unlocks. Beginner levels are small and gentle; Casual sharpens your eye; Master is a slow, meditative challenge. Ready to weave?",
+    body: "When every tile is home, the tapestry comes alive and the next one unlocks. Each level has its own badge. Finish all four levels in a chapter for a special reward. Ready to weave?",
     visual: "victory",
   },
 ];
@@ -1068,11 +1078,14 @@ function TutorialVisual({ kind }: { kind: TutorialStep["visual"] }) {
     return (
       <div className="rounded-2xl p-4" style={{ background: "var(--cw-glass-border)" }}>
         <div className="mb-2 flex justify-between text-xs" style={{ color: "var(--cw-muted)" }}>
-          <span>At your own pace</span>
-          <span>↶ Undo · ✨ Hint</span>
+          <span>Tapestry progress</span>
+          <span>68% woven</span>
         </div>
-        <p className="text-center text-sm text-muted-foreground">
-          No timer. No falling progress bar. Just discovery.
+        <div className="h-2.5 overflow-hidden rounded-full bg-secondary" aria-hidden="true">
+          <div className="h-full w-[68%] rounded-full bg-linear-to-r from-brand-violet to-brand-cyan" />
+        </div>
+        <p className="mt-3 text-center text-sm text-muted-foreground">
+          No timer. Undo and hints are always available.
         </p>
       </div>
     );

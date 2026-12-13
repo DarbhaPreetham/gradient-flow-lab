@@ -4,7 +4,7 @@ ChromoWeave ships with 12 handcrafted levels split into three difficulty groups.
 
 ---
 
-## Beginner — gentle introductions
+## Beginner: gentle introductions
 
 | ID | Name | Grid | Palette corners | Notes |
 |----|------|------|-----------------|-------|
@@ -17,7 +17,7 @@ ChromoWeave ships with 12 handcrafted levels split into three difficulty groups.
 
 ---
 
-## Casual — sharper observation
+## Casual: sharper observation
 
 | ID | Name | Grid | Palette corners | Notes |
 |----|------|------|-----------------|-------|
@@ -30,7 +30,7 @@ ChromoWeave ships with 12 handcrafted levels split into three difficulty groups.
 
 ---
 
-## Master — meditative complexity
+## Master: meditative complexity
 
 | ID | Name | Grid | Palette + extras | Interior anchors |
 |----|------|------|------------------|------------------|
@@ -47,5 +47,33 @@ ChromoWeave ships with 12 handcrafted levels split into three difficulty groups.
 
 - Level `l1` is unlocked by default.
 - Completing any level unlocks the next one in sequence.
-- The gallery shows locked levels blurred and grayscale until unlocked.
+- The level journey shows completed, available, and locked levels. Locked previews use grayscale.
 - Best move counts are stored locally and in the cloud when signed in.
+
+## Progress and rewards
+
+- The puzzle footer shows the percentage of movable tiles currently in their correct positions.
+- Undo restores the previous arrangement and updates the percentage accordingly.
+- Every completed level awards its own shareable badge. Speed, move count, and hints never affect rewards.
+- Completing each four-level chapter awards a second badge.
+
+| Level | Badge |
+|-------|-------|
+| Sunset Breeze | Sunrise Stitch |
+| Mint Lagoon | Lagoon Loom |
+| Lavender Dawn | Lavender Glow |
+| Peach Whisper | Peach Petal |
+| Forest Canopy | Forest Finder |
+| Ocean Depths | Ocean Dreamer |
+| Berry Bloom | Berry Bright |
+| Golden Hour | Golden Artisan |
+| Aurora Borealis | Aurora Artist |
+| Neon Cyberpunk | Neon Navigator |
+| Cosmic Drift | Cosmic Creator |
+| Volcanic Embers | Master of Light |
+
+| Chapter | Levels | Reward |
+|---------|--------|--------|
+| First Threads | 1 to 4 | Dawn Weaver |
+| Colour Trails | 5 to 8 | Spectrum Explorer |
+| Luminous Heights | 9 to 12 | Grand Weaver |

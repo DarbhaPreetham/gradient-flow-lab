@@ -27,10 +27,16 @@ function oauth(): OAuthAuth {
 export const Route = createFileRoute("/.lovable/oauth/consent")({
   head: () => ({
     meta: [
-      { title: "Authorize a connection — ChromoWeave" },
-      { name: "description", content: "Review and authorize an app connection to your ChromoWeave account." },
-      { property: "og:title", content: "Authorize a connection — ChromoWeave" },
-      { property: "og:description", content: "Review and authorize an app connection to your ChromoWeave account." },
+      { title: "Authorize a connection | ChromoWeave" },
+      {
+        name: "description",
+        content: "Review and authorize an app connection to your ChromoWeave account.",
+      },
+      { property: "og:title", content: "Authorize a connection | ChromoWeave" },
+      {
+        property: "og:description",
+        content: "Review and authorize an app connection to your ChromoWeave account.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -110,8 +116,8 @@ function Consent() {
           Connect {clientName} to ChromoWeave
         </h1>
         <p className="mt-3 text-sm" style={{ color: "var(--cw-muted)" }}>
-          {clientName} will be able to call this app's enabled tools while you are signed in.
-          This does not bypass ChromoWeave's permissions or backend policies.
+          {clientName} will be able to call this app's enabled tools while you are signed in. This
+          does not bypass ChromoWeave's permissions or backend policies.
         </p>
         {details?.scope && (
           <p className="mt-2 text-xs" style={{ color: "var(--cw-muted-soft)" }}>

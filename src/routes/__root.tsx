@@ -78,17 +78,29 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "ChromoWeave — A Meditative Color Tapestry Puzzle" },
-      { name: "description", content: "Drag, swap, and weave gradients of light into living tapestries. A zen color puzzle for all ages." },
+      { title: "ChromoWeave: A Meditative Color Tapestry Puzzle" },
+      {
+        name: "description",
+        content:
+          "Drag, swap, and weave gradients of light into living tapestries. A zen color puzzle for all ages.",
+      },
       { name: "author", content: "ChromoWeave" },
       { name: "theme-color", content: "#0F0F16" },
-      { property: "og:title", content: "ChromoWeave — A Meditative Color Tapestry Puzzle" },
-      { property: "og:description", content: "Drag, swap, and weave gradients of light into living tapestries. A zen color puzzle for all ages." },
+      { property: "og:title", content: "ChromoWeave: A Meditative Color Tapestry Puzzle" },
+      {
+        property: "og:description",
+        content:
+          "Drag, swap, and weave gradients of light into living tapestries. A zen color puzzle for all ages.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "twitter:site", content: "@Lovable" },
-      { name: "twitter:title", content: "ChromoWeave — A Meditative Color Tapestry Puzzle" },
-      { name: "twitter:description", content: "Drag, swap, and weave gradients of light into living tapestries. A zen color puzzle for all ages." },
+      { name: "twitter:title", content: "ChromoWeave: A Meditative Color Tapestry Puzzle" },
+      {
+        name: "twitter:description",
+        content:
+          "Drag, swap, and weave gradients of light into living tapestries. A zen color puzzle for all ages.",
+      },
     ],
     links: [
       {

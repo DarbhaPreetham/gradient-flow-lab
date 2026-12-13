@@ -10,6 +10,7 @@ import {
 import { playDragHum, playSwap, playTap, unlockAudio } from "../utils/audio";
 import { haptics } from "../utils/haptics";
 import { drawWeave, swapTileContents } from "../utils/weave";
+import { wovenPercentage } from "../utils/progress";
 
 type Tile = {
   /** Logical grid coords */
@@ -324,7 +325,7 @@ export function GameBoard({
       if (t.targetIndex === t.row * level.cols + t.col) placed++;
     }
     const pct = movable === 0 ? 1 : placed / movable;
-    onProgress(pct);
+    onProgress(wovenPercentage(placed, movable));
     if (pct >= 1 && !completedRef.current) {
       completedRef.current = true;
       onComplete();
@@ -665,7 +666,7 @@ function drawTile(
   }
 }
 
-/** Tiny gradient preview as a data URL — useful for the Level Gallery. */
+/** Tiny gradient preview as a data URL, useful for the level journey. */
 export function generatePreview(
   level: LevelDef,
   sizePx = 128,

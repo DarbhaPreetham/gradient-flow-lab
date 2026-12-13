@@ -20,8 +20,8 @@ The backend is a Postgres database managed by Lovable Cloud with **Row Level Sec
 
 ### Tables
 
-- `public.profiles` — display name and avatar.
-- `public.game_progress` — unlocked levels, completed levels, and best move counts.
+- `public.profiles`: display name and avatar.
+- `public.game_progress`: unlocked levels, completed levels, and best move counts.
 
 ### RLS policies
 
@@ -31,8 +31,8 @@ The backend is a Postgres database managed by Lovable Cloud with **Row Level Sec
 
 ### Database triggers
 
-- `handle_new_user()` — automatically creates a profile and progress row when a new auth user is inserted.
-- `touch_updated_at()` — keeps `updated_at` timestamps current.
+- `handle_new_user()`: automatically creates a profile and progress row when a new auth user is inserted.
+- `touch_updated_at()`: keeps `updated_at` timestamps current.
 
 Both helper functions are revoked from `PUBLIC`, `anon`, and `authenticated` to minimize attack surface.
 

@@ -23,6 +23,7 @@ export type Database = {
           level_id: string | null
           session_id: string
         }
+        ComputedFields: never
         Insert: {
           attempt_id: string
           created_at?: string
@@ -57,6 +58,7 @@ export type Database = {
           medium: string
           source: string
         }
+        ComputedFields: never
         Insert: {
           campaign: string
           created_at?: string
@@ -75,21 +77,22 @@ export type Database = {
       }
       game_progress: {
         Row: {
-          best: Json
+          best: NonNullable<Json>
           completed: string[]
           unlocked: string[]
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
-          best?: Json
+          best?: NonNullable<Json>
           completed?: string[]
           unlocked?: string[]
           updated_at?: string
           user_id: string
         }
         Update: {
-          best?: Json
+          best?: NonNullable<Json>
           completed?: string[]
           unlocked?: string[]
           updated_at?: string
@@ -105,6 +108,7 @@ export type Database = {
           id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           avatar_url?: string | null
           created_at?: string

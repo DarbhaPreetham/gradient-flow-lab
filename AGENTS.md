@@ -16,3 +16,5 @@
 - Keep swap history inside GameBoard and use one validated swap helper for keyboard, pointer, and Undo so anchors remain fixed on every path.
 ## Typography
 - Define display and interface fonts in src/styles.css and load the matching families in the root head, so all screens retain consistent typography.
+## Logo assets
+- Derive the home logo and app icons from the complete woven symbol, preserving all three tile rows and transparent margins so the artwork never appears cropped.

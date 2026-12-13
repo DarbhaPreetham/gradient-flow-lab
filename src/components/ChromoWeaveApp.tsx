@@ -17,7 +17,7 @@ import { fetchProgress, pushProgress, mergeProgress } from "../utils/cloudSync";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { CircleUserRound, Images, Moon, Play, Settings2, Sun, X } from "lucide-react";
-import chromoWeaveLogo from "@/assets/chromoweave-logo-mark.png";
+import chromoWeaveLogo from "@/assets/chromoweave-logo-complete.png.asset.json";
 import { initializeCampaignTracking, startCampaignAttempt } from "../utils/campaignTracking";
 
 type Screen =
@@ -236,10 +236,11 @@ function HomeScreen({
       <header className="relative z-10 mt-2 flex flex-col items-center text-center sm:mt-4">
         <div className="logo-aura relative flex h-28 w-28 items-center justify-center sm:h-32 sm:w-32">
           <img
-            src={chromoWeaveLogo}
-            alt=""
-            width={1024}
-            height={1024}
+            src={chromoWeaveLogo.url}
+            alt="ChromoWeave woven tile logo"
+            fetchPriority="high"
+            width={768}
+            height={768}
             className="h-full w-full object-contain"
           />
         </div>
